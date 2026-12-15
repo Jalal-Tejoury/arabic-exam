@@ -381,8 +381,10 @@ h1{font:700 clamp(32px,9vw,46px)/1.25 var(--display);margin:0;text-wrap:balance}
       b.addEventListener('click', function(){ choose(i); });
       box.appendChild(b);
     });
+    var last = (idx === TOTAL - 1);
     $('prev').disabled = (idx === 0);
-    $('next').disabled = (idx === TOTAL - 1);
+    $('next').textContent = last ? 'إنهاء الاختبار' : 'التالي ←';
+    $('finish').hidden = last;
     updateNav();
   }
 
@@ -572,7 +574,7 @@ h1{font:700 clamp(32px,9vw,46px)/1.25 var(--display);margin:0;text-wrap:balance}
     $('name').classList.remove('bad');
   });
   $('prev').addEventListener('click', function(){ goTo(idx - 1); });
-  $('next').addEventListener('click', function(){ goTo(idx + 1); });
+  $('next').addEventListener('click', function(){ if (idx === TOTAL - 1) askFinish(); else goTo(idx + 1); });
   $('finish').addEventListener('click', askFinish);
   $('cback').addEventListener('click', cancelFinish);
   $('cdone').addEventListener('click', endNow);
