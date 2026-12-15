@@ -87,9 +87,9 @@ h1{font:700 clamp(32px,9vw,46px)/1.25 var(--display);margin:0;text-wrap:balance}
   <h1>اختبار اللغة العربية</h1>
   <p class="lead">أسئلة في النحو والإملاء والصرف والبلاغة والمفردات. اختاري الإجابة الأصح قبل أن ينتهي الوقت.</p>
   <div class="stats">
-    <div class="stat"><b>١٥</b><span>سؤالاً</span></div>
-    <div class="stat"><b>٤:٠٠</b><span>دقائق لكل الاختبار</span></div>
-    <div class="stat"><b>٤</b><span>خيارات في كل سؤال</span></div>
+    <div class="stat"><b>15</b><span>سؤالاً</span></div>
+    <div class="stat"><b>4:00</b><span>دقائق لكل الاختبار</span></div>
+    <div class="stat"><b>4</b><span>خيارات في كل سؤال</span></div>
   </div>
   <div class="field">
     <label for="name">اسم المعلمة</label>
@@ -99,8 +99,8 @@ h1{font:700 clamp(32px,9vw,46px)/1.25 var(--display);margin:0;text-wrap:balance}
   <h2 class="rules-title">تعليمات الاختبار</h2>
   <ul class="rules">
     <li>اكتبي اسمك الكامل قبل البدء، فسيظهر مع نتيجتك.</li>
-    <li>الاختبار ١٥ سؤالاً اختيار من متعدد، ولكل سؤال إجابة صحيحة واحدة.</li>
-    <li>الوقت للاختبار كله: ٤:٠٠ دقائق، أي ١٦ ثانية لكل سؤال في المتوسط. يبدأ العدّ عند الضغط على «ابدأ الاختبار»، وعند انتهائه يُنهى الاختبار تلقائياً وتُحسب الأسئلة التي أجبتِ عنها.</li>
+    <li>الاختبار 15 سؤالاً اختيار من متعدد، ولكل سؤال إجابة صحيحة واحدة.</li>
+    <li>الوقت للاختبار كله: 4:00 دقائق، أي 16 ثانية لكل سؤال في المتوسط. يبدأ العدّ عند الضغط على «ابدأ الاختبار»، وعند انتهائه يُنهى الاختبار تلقائياً وتُحسب الأسئلة التي أجبتِ عنها.</li>
     <li>يمكنك التنقل بين الأسئلة بالضغط على أرقامها أو بزري «السابق» و«التالي»، وتغيير إجاباتك قبل انتهاء الوقت.</li>
     <li>لا تُغلقي الصفحة ولا تُحدّثيها أثناء الاختبار، وإلا ضاع تقدمك.</li>
     <li>تظهر الدرجة والإجابات الصحيحة بعد إنهاء الاختبار.</li>
@@ -143,7 +143,6 @@ h1{font:700 clamp(32px,9vw,46px)/1.25 var(--display);margin:0;text-wrap:balance}
 .qn:disabled{cursor:default}
 .actions{display:grid;gap:10px}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.btn.fin{font-size:18px;min-height:52px}
 .confirm{display:grid;gap:12px;background:var(--sheet);border:2px solid var(--accent);border-radius:16px;padding:16px}
 .confirm p{margin:0;text-align:center;font-weight:600;line-height:1.7}
 </style>
@@ -155,7 +154,7 @@ h1{font:700 clamp(32px,9vw,46px)/1.25 var(--display);margin:0;text-wrap:balance}
     </div>
     <div class="timer" id="timer" role="timer" aria-label="الوقت المتبقي للاختبار كله">
       <svg viewBox="0 0 76 76" aria-hidden="true"><circle class="track" cx="38" cy="38" r="31"/><circle class="bar" id="bar" cx="38" cy="38" r="31"/></svg>
-      <span id="secs">٤:٠٠</span>
+      <span id="secs">4:00</span>
     </div>
   </div>
   <nav class="qnav" id="nav" aria-label="أرقام الأسئلة"></nav>
@@ -170,7 +169,6 @@ h1{font:700 clamp(32px,9vw,46px)/1.25 var(--display);margin:0;text-wrap:balance}
       <button class="btn ghost" id="prev" type="button">→ السابق</button>
       <button class="btn" id="next" type="button">التالي ←</button>
     </div>
-    <button class="btn ghost fin" id="finish" type="button">إنهاء الاختبار</button>
   </div>
   <div class="confirm" id="confirm" hidden>
     <p id="cmsg"></p>
@@ -236,7 +234,7 @@ h1{font:700 clamp(32px,9vw,46px)/1.25 var(--display);margin:0;text-wrap:balance}
 <script>
 (function(){
   var DURATION = 5000;
-  var AR = '٠١٢٣٤٥٦٧٨٩';
+  var AR = '0123456789';
   var LETTERS = ['أ','ب','ج','د'];
   function ar(n){ return String(n).replace(/\d/g, function(d){ return AR[d]; }); }
   function $(id){ return document.getElementById(id); }
@@ -270,8 +268,8 @@ h1{font:700 clamp(32px,9vw,46px)/1.25 var(--display);margin:0;text-wrap:balance}
       options:['يُضيّع الفرصة ثم يطلبها بعد فوات أوانها','يُسرف في الطعام في فصل الصيف','يتحمّل المشقة ليظفر بالمكافأة','يسبق غيره إلى اغتنام الفرصة'], answer:0,
       why:'يُضرب لمن فرّط في الأمر وقت تيسّره، ثم طلبه بعد أن فات أوانه.' },
     { subject:'ثقافة لغوية', q:'في أيّ يوم يُحتفى كل عام باليوم العالمي للغة العربية؟',
-      options:['٢١ فبراير','١٨ ديسمبر','٢١ مارس','١ مايو'], answer:1,
-      why:'اختير ١٨ ديسمبر لأنه تاريخ اعتماد الجمعية العامة للأمم المتحدة اللغة العربية لغة رسمية ولغة عمل عام ١٩٧٣.' },
+      options:['21 فبراير','18 ديسمبر','21 مارس','1 مايو'], answer:1,
+      why:'اختير 18 ديسمبر لأنه تاريخ اعتماد الجمعية العامة للأمم المتحدة اللغة العربية لغة رسمية ولغة عمل عام 1973.' },
     { subject:'ألغاز لغوية', q:'ما الكلمة التي تُقرأ من اليمين واليسار بنفس الشكل؟',
       options:['نهار','ليل','كتاب','مدرسة'], answer:1,
       why:'كلمة «ليل» تُقرأ بالشكل نفسه من اليمين ومن اليسار، ومثلها كلمة «باب».' },
@@ -384,7 +382,6 @@ h1{font:700 clamp(32px,9vw,46px)/1.25 var(--display);margin:0;text-wrap:balance}
     var last = (idx === TOTAL - 1);
     $('prev').disabled = (idx === 0);
     $('next').textContent = last ? 'إنهاء الاختبار' : 'التالي ←';
-    $('finish').hidden = last;
     updateNav();
   }
 
@@ -575,7 +572,6 @@ h1{font:700 clamp(32px,9vw,46px)/1.25 var(--display);margin:0;text-wrap:balance}
   });
   $('prev').addEventListener('click', function(){ goTo(idx - 1); });
   $('next').addEventListener('click', function(){ if (idx === TOTAL - 1) askFinish(); else goTo(idx + 1); });
-  $('finish').addEventListener('click', askFinish);
   $('cback').addEventListener('click', cancelFinish);
   $('cdone').addEventListener('click', endNow);
   $('sendretry').addEventListener('click', function(){ if (lastPayload) sendResult(lastPayload); });
