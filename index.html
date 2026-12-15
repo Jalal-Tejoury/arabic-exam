@@ -104,6 +104,7 @@ h1{font:700 clamp(32px,9vw,46px)/1.25 var(--display);margin:0;text-wrap:balance}
     <li>يمكنك التنقل بين الأسئلة بالضغط على أرقامها أو بزري «السابق» و«التالي»، وتغيير إجاباتك قبل انتهاء الوقت.</li>
     <li>لا تُغلقي الصفحة ولا تُحدّثيها أثناء الاختبار، وإلا ضاع تقدمك.</li>
     <li>تظهر الدرجة والإجابات الصحيحة بعد إنهاء الاختبار.</li>
+    <li>عند إنهاء الاختبار تُرسل نتيجتك واسمك تلقائياً إلى قسم اللغة العربية.</li>
   </ul>
   <button class="btn" id="go" type="button">ابدأ الاختبار</button>
 </section>
@@ -214,6 +215,16 @@ h1{font:700 clamp(32px,9vw,46px)/1.25 var(--display);margin:0;text-wrap:balance}
     <p class="verdict-sub" id="used"></p>
     <div class="breakdown" id="breakdown"></div>
   </div>
+  <style>
+.sendbox{border:2px solid var(--line);border-radius:16px;padding:14px 16px;background:var(--sheet);display:grid;gap:10px;text-align:center}
+.sendbox p{margin:0;font-weight:600;line-height:1.7}
+.sendbox.ok{border-color:var(--ok);background:var(--ok-soft);color:var(--ok)}
+.sendbox.fail{border-color:var(--warn);background:var(--warn-soft);color:var(--warn)}
+</style>
+<div class="sendbox" id="sendbox" hidden>
+    <p id="sendmsg" aria-live="polite"></p>
+    <button class="btn ghost" id="sendretry" type="button" hidden>إعادة محاولة الإرسال</button>
+  </div>
   <h2 class="rev-title">مراجعة الإجابات</h2>
   <ol class="review" id="review"></ol>
 </section>
@@ -280,6 +291,8 @@ h1{font:700 clamp(32px,9vw,46px)/1.25 var(--display);margin:0;text-wrap:balance}
   var TOTAL = QUESTIONS.length;
   var TOTAL_SEC = 240;
   var TOTAL_MS = TOTAL_SEC * 1000;
+  var SEND_URL = 'https://formspree.io/f/xrpkkweg';
+  var lastPayload = null;
   var C = 194.8;
 
   var items = [], idx = 0, ended = false, deadline = 0, timerId = null, studentName = '';
@@ -491,7 +504,49 @@ h1{font:700 clamp(32px,9vw,46px)/1.25 var(--display);margin:0;text-wrap:balance}
       var why = el('div', 'rev-why'); why.innerHTML = it.q.why; li.appendChild(why);
       list.appendChild(li);
     });
+    var details = items.map(function(it, n){
+      return ar(n + 1) + (it.pick === null ? ' —' : (it.opts[it.pick].ok ? ' ✓' : ' ✗'));
+    }).join(' ، ');
+    sendResult({
+      _subject: 'نتيجة اختبار اللغة العربية - ' + studentName,
+      name: studentName,
+      score: ar(right) + ' من ' + ar(TOTAL),
+      percent: ar(Math.round(right / TOTAL * 100)) + '%',
+      correct: ar(right),
+      wrong: ar(wrong),
+      unanswered: ar(blank),
+      time_used: fmt(Math.round(usedMs / 1000)) + ' من ' + fmt(TOTAL_SEC),
+      details: details
+    });
     show('result');
+  }
+
+  function setSend(state, msg){
+    var b = $('sendbox');
+    b.hidden = false;
+    b.className = 'sendbox' + (state === 'ok' ? ' ok' : (state === 'fail' ? ' fail' : ''));
+    $('sendmsg').textContent = msg;
+    $('sendretry').hidden = (state !== 'fail');
+  }
+  function sendResult(payload){
+    lastPayload = payload;
+    setSend('sending', 'جارٍ إرسال نتيجتك إلى قسم اللغة العربية…');
+    var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    var timer = setTimeout(function(){ if (ctrl) ctrl.abort(); }, 15000);
+    var opts = { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify(payload) };
+    if (ctrl) opts.signal = ctrl.signal;
+    fetch(SEND_URL, opts)
+      .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(d){ return { ok: r.ok, d: d }; }); })
+      .then(function(x){
+        clearTimeout(timer);
+        if (x.ok && !(x.d && x.d.errors)) {
+          setSend('ok', 'تم إرسال نتيجتك واسمك إلى قسم اللغة العربية.');
+        } else { throw new Error('send failed'); }
+      })
+      .catch(function(){
+        clearTimeout(timer);
+        setSend('fail', 'تعذّر إرسال نتيجتك تلقائياً. التقطي صورة لهذه الصفحة وأرسليها إلى قسم اللغة العربية، أو اضغطي «إعادة محاولة الإرسال».');
+      });
   }
 
   function startFromName(){
@@ -521,6 +576,7 @@ h1{font:700 clamp(32px,9vw,46px)/1.25 var(--display);margin:0;text-wrap:balance}
   $('finish').addEventListener('click', askFinish);
   $('cback').addEventListener('click', cancelFinish);
   $('cdone').addEventListener('click', endNow);
+  $('sendretry').addEventListener('click', function(){ if (lastPayload) sendResult(lastPayload); });
   document.addEventListener('keydown', function(e){
     if ($('quiz').hidden || ended) return;
     var n = parseInt(e.key, 10);
