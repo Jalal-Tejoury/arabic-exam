@@ -102,11 +102,18 @@ h1{font:700 clamp(32px,9vw,46px)/1.25 var(--display);margin:0;text-wrap:balance}
     <li>الاختبار 15 سؤالاً اختيار من متعدد، ولكل سؤال إجابة صحيحة واحدة.</li>
     <li>الوقت للاختبار كله: 4:00 دقائق، أي 16 ثانية لكل سؤال في المتوسط. يبدأ العدّ عند الضغط على «ابدأ الاختبار»، وعند انتهائه يُنهى الاختبار تلقائياً وتُحسب الأسئلة التي أجبتِ عنها.</li>
     <li>يمكنك التنقل بين الأسئلة بالضغط على أرقامها أو بزري «السابق» و«التالي»، وتغيير إجاباتك قبل انتهاء الوقت.</li>
-    <li>لا تُغلقي الصفحة ولا تُحدّثيها أثناء الاختبار، وإلا ضاع تقدمك.</li>
+    <li>لا تُغلقي الصفحة ولا تُحدّثيها أثناء الاختبار، وإلا ضاع تقدمك ولا يمكن إعادة المحاولة.</li>
+    <li>يُحلّ الاختبار مرة واحدة فقط على كل جهاز.</li>
     <li>تظهر الدرجة والإجابات الصحيحة بعد إنهاء الاختبار.</li>
     <li>عند إنهاء الاختبار تُرسل نتيجتك واسمك تلقائياً إلى قسم اللغة العربية.</li>
   </ul>
   <button class="btn" id="go" type="button">ابدأ الاختبار</button>
+</section>
+
+<section id="locked" class="screen" hidden>
+  <p class="kicker">اختيار من متعدد · للمعلمات</p>
+  <h1>اختبار اللغة العربية</h1>
+  <div class="sendbox"><b id="lockTitle"></b><span id="lockMsg"></span></div>
 </section>
 
 <style>
@@ -308,7 +315,7 @@ h1{font:700 clamp(32px,9vw,46px)/1.25 var(--display);margin:0;text-wrap:balance}
     return a;
   }
   function show(name){
-    ['start','quiz','result'].forEach(function(n){ $(n).hidden = (n !== name); });
+    ['start','quiz','result','locked'].forEach(function(n){ $(n).hidden = (n !== name); });
     window.scrollTo(0, 0);
   }
   function el(tag, cls, text){
@@ -318,7 +325,27 @@ h1{font:700 clamp(32px,9vw,46px)/1.25 var(--display);margin:0;text-wrap:balance}
     return e;
   }
 
+  var LOCK_KEY = 'ar_exam_lock_v1';
+  function readLock(){
+    try { return JSON.parse(localStorage.getItem(LOCK_KEY) || 'null'); } catch (e) { return null; }
+  }
+  function writeLock(o){
+    try { localStorage.setItem(LOCK_KEY, JSON.stringify(o)); } catch (e) {}
+  }
+  function showLocked(l){
+    var nm = l.n ? ('يا ' + l.n + '، ') : '';
+    if (l.s === 'done') {
+      $('lockTitle').textContent = 'أنهيتِ الاختبار مسبقاً';
+      $('lockMsg').textContent = nm + 'سُجّلت مشاركتك على هذا الجهاز ولا يمكن إعادة الاختبار. نتيجتك: ' + l.r + ' من ' + TOTAL + '.';
+    } else {
+      $('lockTitle').textContent = 'بدأتِ هذا الاختبار مسبقاً';
+      $('lockMsg').textContent = nm + 'بدأ الاختبار على هذا الجهاز من قبل ولا يمكن إعادته.';
+    }
+    show('locked');
+  }
+
   function begin(){
+    writeLock({ s: 'started', n: studentName, t: Date.now() });
     items = QUESTIONS.map(function(q){
       return {
         q: q,
@@ -464,6 +491,7 @@ h1{font:700 clamp(32px,9vw,46px)/1.25 var(--display);margin:0;text-wrap:balance}
       else if (it.opts[it.pick].ok) right++;
     });
     var wrong = TOTAL - right - blank;
+    writeLock({ s: 'done', n: studentName, r: right, t: Date.now() });
     $('who').textContent = 'نتيجة ' + studentName;
     $('score').textContent = ar(right);
     $('outof').textContent = 'من ' + ar(TOTAL);
@@ -561,6 +589,12 @@ h1{font:700 clamp(32px,9vw,46px)/1.25 var(--display);margin:0;text-wrap:balance}
     $('name').classList.remove('bad');
     begin();
   }
+  if (location.hash === '#reset-kaf') {
+    try { localStorage.removeItem(LOCK_KEY); } catch (e) {}
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+  }
+  var prior = readLock();
+  if (prior) showLocked(prior);
   $('secs').textContent = fmt(TOTAL_SEC);
   $('go').addEventListener('click', startFromName);
   $('name').addEventListener('keydown', function(e){
