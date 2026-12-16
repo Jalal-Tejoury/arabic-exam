@@ -225,11 +225,13 @@ h1{font:700 clamp(32px,9vw,46px)/1.25 var(--display);margin:0;text-wrap:balance}
 .sendbox p{margin:0;font-weight:600;line-height:1.7}
 .sendbox.ok{border-color:var(--ok);background:var(--ok-soft);color:var(--ok)}
 .sendbox.fail{border-color:var(--warn);background:var(--warn-soft);color:var(--warn)}
+.shot{margin:0;padding:12px 16px;border:2px dashed var(--line);border-radius:16px;text-align:center;font-weight:700;line-height:1.7;background:var(--sheet)}
 </style>
 <div class="sendbox" id="sendbox" hidden>
     <p id="sendmsg" aria-live="polite"></p>
     <button class="btn ghost" id="sendretry" type="button" hidden>إعادة محاولة الإرسال</button>
   </div>
+  <p class="shot">يرجى التقاط لقطة من الشاشة الآن وإرسالها إلى قسم اللغة العربية، حيث سيتم اعتماد أول 40 إجابة للتقييم.</p>
   <h2 class="rev-title">مراجعة الإجابات</h2>
   <ol class="review" id="review"></ol>
 </section>
