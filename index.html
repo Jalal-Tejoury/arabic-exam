@@ -327,7 +327,7 @@ h1{font:700 clamp(32px,9vw,46px)/1.25 var(--display);margin:0;text-wrap:balance}
     return e;
   }
 
-  var ONE_ATTEMPT = true; // true = allow one attempt per device
+  var ONE_ATTEMPT = false; // true = allow one attempt per device
   var LOCK_KEY = 'ar_exam_lock_v1';
   function readLock(){
     if (!ONE_ATTEMPT) return null;
